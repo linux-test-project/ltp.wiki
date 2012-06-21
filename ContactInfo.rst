@@ -11,4 +11,4 @@ The complete list of mailing lists can be seen on the original sf.net page
 
 IRC
 ---
-- [[IRC channel: irc.freenode.net #ltp | irc://irc.oftc.net/#autotest]]
+- IRC channel: irc.freenode.net #ltp
