@@ -24,10 +24,10 @@ When you can use libltp please observe the following guidelines:
 1. Should I use tst_*() interface in forked processes?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-No, only use libltp in non-forked processes and functions +perror(3)+ /
-+exit(3)+ otherwise. Reason being:
+No, only use libltp in non-forked processes and functions ``perror(3)`` /
+``exit(3)`` otherwise. Reason being:
 
- * Calling +tst_res()+ from multiple processes is messy.
+ * Calling ``tst_res()`` from multiple processes is messy.
  * Calling cleanup can break test execution.
  * Establishing a complicated scheme of tracking the testcase state
    for teardown is undesirable.
@@ -35,13 +35,13 @@ No, only use libltp in non-forked processes and functions +perror(3)+ /
 2. Use SAFE_* macros
 ~~~~~~~~~~~~~~~~~~~~
 
-Use +SAFE_*+ macros (see +safe_macros.h+) instead of bare calls to libcalls and
+Use ``SAFE_*`` macros (see ``safe_macros.h``) instead of bare calls to libcalls and
 syscalls. This will:
 
  * Reduce number of lines wasted on repeated in multiple files with
    error catching logic.
  * Ensure that error catching is consistent and informative; all
-   +SAFE_*+ macros contain the line number of the failure as well as
+   ``SAFE_*`` macros contain the line number of the failure as well as
    the file where the failure occurred by design. So unless the
    stack gets stomped on, you will be able to determine where
    the failures occurred if and when they do occur with absolute
@@ -61,11 +61,11 @@ This includes (but is not limited to):
  * File descriptors (if they're in temporary directories, etc).
  * Temporary files / directories.
  * Waiting for child processes.
- * +/proc+ & +/sysfs+ tunable states.
+ * ``/proc`` & ``/sysfs`` tunable states.
 
 You don't need to clean up the following:
 
- * +malloc(3)+'ed memory.
+ * ``malloc(3)``'ed memory.
  * Read-only file descriptors in persistent paths (i.e. not
    temporary directories).
 
@@ -75,10 +75,10 @@ exec'ing and descriptor inheritance, etc.
 4. Call APIs that don't require freeing up resources on failure first
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
- * +tst_require_root(NULL)+
- * +tst_sig(...)+
- * +malloc(3)+
- * +tst_tmpdir()+
+ * ``tst_require_root(NULL)``
+ * ``tst_sig(...)``
+ * ``malloc(3)``
+ * ``tst_tmpdir()``
 
 That way you can simplify your setup and avoid calling cleanup whenever
 possible!
@@ -87,7 +87,7 @@ possible!
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If the test need to run as root, check to make sure that you're root
-*before doing any other setup* via +tst_require_root(...)+.
+*before doing any other setup* via ``tst_require_root(...)``.
 
 6. No custom reporting APIs
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,14 +98,14 @@ concerned about portability.
 7. Handle TBROK and TFAIL correctly
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use +TBROK+ when an unexpected failure unrelated to the goal of the testcase
-occurred, and use +TFAIL+ when an unexpected failure related to the goal of
+Use ``TBROK`` when an unexpected failure unrelated to the goal of the testcase
+occurred, and use ``TFAIL`` when an unexpected failure related to the goal of
 the testcase occurred.
 
 8. Don't roll your own syscall numbers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Header +linux_syscall_numbers.h+ exists for this purpose and does a pretty
+Header ``linux_syscall_numbers.h`` exists for this purpose and does a pretty
 dang good job.
 
 9. Keep errors as short and sweet as possible
@@ -134,10 +134,10 @@ failure may be impossible.
 10. Reporting errno and the TEST() macro
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Don't roll your own +errno+ / +strerror()+ printout when you use +tst_res()+
-calls. Use either +TERRNO+ or +TTERRNO+. Similarly, if a testcase passed and
-it's obvious why it passed (for example a function call returns +0+ or
-+TEST_RETURN == 0+).
+Don't roll your own ``errno`` / ``strerror()`` printout when you use ``tst_res()``
+calls. Use either ``TERRNO`` or ``TTERRNO``. Similarly, if a testcase passed and
+it's obvious why it passed (for example a function call returns ``0`` or
+``TEST_RETURN == 0``).
 
 ::
 
@@ -174,7 +174,7 @@ it's obvious why it passed (for example a function call returns +0+ or
 	    tst_resm(TFAIL|TTERRNO, "fn failed");
 
 [NOTE]
-The +TEST()+ macro is not thread-safe as it saves return value and errno into
+The ``TEST()`` macro is not thread-safe as it saves return value and errno into
 global variable.
 
 12. Use tst_brkm() when possible
@@ -195,15 +195,15 @@ Use...
     tst_exit();
 
 [NOTE]
-As you see the +tst_brkm()+ no longer requires non +NULL+ cleanup_fn argument
-in order to call +tst_exit()+.
+As you see the ``tst_brkm()`` no longer requires non ``NULL`` cleanup_fn argument
+in order to call ``tst_exit()``.
 
 13. Indentation
 ~~~~~~~~~~~~~~~
 
 Use hard tabs for first-level indentation, and 4 spaces for every line longer
 than 80 columns. Use a linebreak with string constants in format functions
-like +*printf()+, the +tst_res()+ APIs, etc.
+like ``*printf()``, the ``tst_res()`` APIs, etc.
 
 Example:
 
@@ -224,9 +224,9 @@ Example:
 14. System headers
 ~~~~~~~~~~~~~~~~~~
 
-Don't use +linux/+ headers if at all possible. Usually they are replaced with
-+sys/+ headers as things work their way into glibc.  Furthermore, +linux/+
-headers get shuffled around a lot more than their +sys/+ counterparts it
+Don't use ``linux/`` headers if at all possible. Usually they are replaced with
+``sys/`` headers as things work their way into glibc.  Furthermore, ``linux/``
+headers get shuffled around a lot more than their ``sys/`` counterparts it
 seems.
 
 15. Singnal handlers
@@ -234,8 +234,8 @@ seems.
 
 Avoid doing tricky things in signal handlers. Calling most of the libc
 functions from signal handler may lead to deadlocks or memory corruption.  If
-you really need to do anything more complicated that +should_run = 0;+ in your
-signal handler consult +man 7 signal+ for async-signal-safe functions.
+you really need to do anything more complicated that ``should_run = 0;`` in your
+signal handler consult ``man 7 signal`` for async-signal-safe functions.
 
 Porting Testcases
 -----------------
@@ -315,7 +315,7 @@ The only exception to this is when you define global variables.
 
 Your testcase should be runnable as root and non-root. What does that mean? It
 should fail gracefull as non-root if it has insufficient privileges, or use
-+tst_require_root(NULL)+ if root access is absolutely required.
+``tst_require_root(NULL)`` if root access is absolutely required.
 
 A lot of newer testcases don't honor this fact and it causes random
 unnecessary errors when run as non-privileged users.
@@ -323,22 +323,22 @@ unnecessary errors when run as non-privileged users.
 6. Do I need to create temporary directory?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use +tst_tmpdir()+ if your testcase will:
+Use ``tst_tmpdir()`` if your testcase will:
 
 * Create temporary files.
 * Dump core.
 * Etc. Otherwise, don't bother with the API.
 
 [NOTE]
-If you created temporary directory with +tst_tmpdir()+ don't forget to call
-+tst_rmdir()+ when the test is cleaning up. This is *NOT* done automatically.
+If you created temporary directory with ``tst_tmpdir()`` don't forget to call
+``tst_rmdir()`` when the test is cleaning up. This is *NOT* done automatically.
 
 7. Setting up signal handlers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use +tst_sig()+ instead of bothering with sigaction / signal. This reduces
+Use ``tst_sig()`` instead of bothering with sigaction / signal. This reduces
 potential of leaving a mess around if your test doesn't exit cleanly (now,
-there are some signals that can't be blocked, i.e. +SIGKILL+ and +SIGSTOP+,
+there are some signals that can't be blocked, i.e. ``SIGKILL`` and ``SIGSTOP``,
 but the rest can be caught).
 
 8. Basic template
@@ -422,12 +422,12 @@ patches that are git friendly and patchable.
 
 Guidelines for submitting patches are as follows:
 
-1. Use +git commit -s+ . You know you want to ;) .. (you may need to
+1. Use ``git commit -s`` . You know you want to ;) .. (you may need to
    submit a correct signed-off-by line, e.g. use git config first).
 2. Provide a short (<= 50 character) description of the commit.
 3. Provide a little more terse (1-2 paragraph maximum, <= 72 character
    lines) description of what the commit does.
-4. Format the email with +git format-patch --attach+ command .
+4. Format the email with ``git format-patch --attach`` command .
 
 Example of a commit message:
 
