@@ -10,6 +10,7 @@ testsuite contains a collection of tools for testing the Linux kernel
 and related features.
 
 -  [[Contact information | ContactInfo]]
+-  [[LTP TODO List | TODO List]]
 
 Documentation
 -------------
