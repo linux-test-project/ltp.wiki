@@ -8,3 +8,4 @@ There is also coverity report for LTP, the current one was send to Mailing List 
 |---|---|---|
 | testcases/kernel/ipc/ipc_stress/*.c  | Cleanup & port to LTP API ||
 | pthread_create/1-6.c | Occasionally fails on machines with >= 5 CPUs, needs to be rewritten ||
+| testcases/kernel/syscalls/fcntl/fcntl16.c | The test uses tst_resm(TINFO, "Test PASSED") instead of tst_resm(TPASS, "Testing xyz"), needs review ||
