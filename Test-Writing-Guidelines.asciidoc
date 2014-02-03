@@ -172,7 +172,6 @@ binaries is added to the '$PATH' and you can execute it just by it's name.
 TIP: If you need to execute such test from the LTP tree you can add path to
      current directory to '$PATH' manually with: 'PATH="$PATH:$PWD" ./foo01'.
 
-
 2.2 Writing a test in C
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -202,49 +201,49 @@ int TST_TOTAL = 1;
 
 static void setup(void)
 {
-        if (setenv(TEST_ENV, TEST_ENV_VAL, 1))
-                tst_brkm(TBROK | TERRNO, NULL, "setenv() failed");
+	if (setenv(TEST_ENV, TEST_ENV_VAL, 1))
+		tst_brkm(TBROK | TERRNO, NULL, "setenv() failed");
 }
 
 static void test(void)
 {
-        char *ret;
+	char *ret;
 
-        ret = getenv(TEST_EVN);
+	ret = getenv(TEST_EVN);
 
-        if (ret) {
-                if (!strcmp(ret, TEST_ENV_VAL))
-                        tst_resm(TPASS, "getenv(" TEST_ENV ") = '"
-                                 TEST_ENV_VAL "'");
-                else
-                        tst_resm(TFAIL, "getenv(" TEST_ENV "} = '%s', "
-                                 "expected '" TEST_ENV_VAL "'", ret);
-        } else {
-                tst_resm(TFAIL, "getenv(" TEST_ENV ") = NULL");
-        }
+	if (ret) {
+		if (!strcmp(ret, TEST_ENV_VAL))
+			tst_resm(TPASS, "getenv(" TEST_ENV ") = '"
+			         TEST_ENV_VAL "'");
+		else
+			tst_resm(TFAIL, "getenv(" TEST_ENV "} = '%s', "
+			         "expected '" TEST_ENV_VAL "'", ret);
+	} else {
+		tst_resm(TFAIL, "getenv(" TEST_ENV ") = NULL");
+	}
 
-        ret = getenv(TEST_NE_ENV);
+	ret = getenv(TEST_NE_ENV);
 
-        if (ret)
-                tst_resm(TFAIL, "getenv(" TEST_NE_ENV ") = '%s'", ret);
-        else
-                tst_resm(TPASS, "getenv(" TEST_NE_ENV ")" = NULL);
+	if (ret)
+		tst_resm(TFAIL, "getenv(" TEST_NE_ENV ") = '%s'", ret);
+	else
+		tst_resm(TPASS, "getenv(" TEST_NE_ENV ")" = NULL);
 }
 
 int main(int argc, char *argv[])
 {
-        const char *msg;
-        int lc;
+	const char *msg;
+	int lc;
 
-        if ((msg = parse_opts(argc, argv, NULL, NULL))
-                tst_brkm(TBROK, NULL, "OPTION PARSING ERROR - %s", msg);
+	if ((msg = parse_opts(argc, argv, NULL, NULL))
+		tst_brkm(TBROK, NULL, "OPTION PARSING ERROR - %s", msg);
 
-        setup();
+	setup();
 
-        for (lc = 0; TEST_LOOPING(lc); lc++)
-                test();
+	for (lc = 0; TEST_LOOPING(lc); lc++)
+		test();
 
-        tst_exit();
+	tst_exit();
 }
 -------------------------------------------------------------------------------
 
@@ -267,7 +266,7 @@ a cleanup before it exits.
 
 WARNING: Never pass a cleanup function to functions called from cleanup.
          If you don't see why this is a problem you are not ready to write
-         a testcase yet.
+	 a testcase yet.
 
 The 'parse_opts()' parses the test command line arguments, it's important to
 use it even if the test has no (other than default) parameters.
@@ -375,16 +374,16 @@ Instead of writing:
 
 [source,c]
 -------------------------------------------------------------------------------
-        fd = open("/dev/null", O_RDONLY);
-        if (fd < 0)
-                tst_brkm(TBROK | TERRNO, cleanup, "opening /dev/null failed");
+	fd = open("/dev/null", O_RDONLY);
+	if (fd < 0)
+		tst_brkm(TBROK | TERRNO, cleanup, "opening /dev/null failed");
 -------------------------------------------------------------------------------
 
 You write just:
 
 [source,c]
 -------------------------------------------------------------------------------
-        fd = SAFE_OPEN(cleanup, "/dev/null", O_RDONLY);
+	fd = SAFE_OPEN(cleanup, "/dev/null", O_RDONLY);
 -------------------------------------------------------------------------------
 
 They can also simplify reading and writing of sysfs files, you can, for
@@ -392,14 +391,14 @@ example do:
 
 [source,c]
 -------------------------------------------------------------------------------
-        SAFE_FILE_SCANF(cleanup, "/proc/sys/kernel/pid_max", "%lu", &pid_max);
+	SAFE_FILE_SCANF(cleanup, "/proc/sys/kernel/pid_max", "%lu", &pid_max);
 -------------------------------------------------------------------------------
 
 See 'include/safe_macros.h', 'include/safe_stdio.h' and
 'include/safe_file_ops.h' for a complete list.
 
-Runtime kernel version detection
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2.2.5 Runtime kernel version detection
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 [source,c]
 -------------------------------------------------------------------------------
@@ -425,7 +424,21 @@ kernel versions as vendors typically backport fixes to their kernels and the
 test may be relevant even if the kernel version does not suggests so. See
 'testcases/kernel/syscalls/inotify/inotify04.c' for example usage.
 
-2.2.5 Fork() and Parent-child synchronization
+2.2.6 Fork()-ing
+^^^^^^^^^^^^^^^^
+
+Be wary that if the test forks and there are were messages printed by tst_*
+interfaces the data may still be in kernel buffers and these are NOT flushed
+automatically.
+
+This happens when 'stdout' gets redirected to a file. In this case the
+'stdout' is not line buffered but block buffered and buffered messages will be
+printed by the parent and by each of the forked children.
+
+To avoid that you should either call 'tst_flush()' right before the 'fork()'
+or use 'tst_fork()' instead.
+
+2.2.7 Fork() and Parent-child synchronization
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 As LTP tests are written for Linux most of the test involves fork()-ing and
@@ -461,7 +474,31 @@ There is also an interface that allows parent to wait until child is blocked
 in kernel (for example waits in 'pause()') see 'include/tst_process_state.h'
 for more.
 
-2.2.6 Kernel Modules
+2.2.8 Signal handlers
+^^^^^^^^^^^^^^^^^^^^^
+
+If you need to use signal handlers keep the code short and simple. Don't
+forget that the signal handler code runs concurently to the rest of your code.
+
+If you call a non-async-safe function from a signal handler (functions that
+have global state or locks, such as malloc(), free(), any operations on FILE
+and many more...) the test will run fine in most of the cases but will
+deadlock occasionally.
+
+Quite common mistake is to call 'exit(3)' from a signal hanler. Note that this
+function is not signal-async-safe as it flushes buffers, etc. If you need to
+exit a test immediately from a signal handler use '_exit(2)' instead.
+
+TIP: See 'man 7 singnal' for the list of signal-async-safe functions.
+
+If signal handler sets a variable it's declaration must be 'volatile'
+otherwise compiler may misoptimize the code because the variable may not be
+changed in the codeflow analysis. There is 'sig_atomic_t' type defined in C99
+but this one DOES NOT imply volatile (it's just a typedef to int). So correct
+type for a flag that is changed from a signal handler is either of 'volatile
+int' or 'volatile sig_atomic_t'.
+
+2.2.9 Kernel Modules
 ^^^^^^^^^^^^^^^^^^^^
 
 There are certain cases where the test needs a kernel part and userspace part,
