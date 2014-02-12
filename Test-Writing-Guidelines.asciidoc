@@ -106,9 +106,9 @@ configure test. One example are Linux specific POSIX clock ids in
 LTP contains a lot of old and messy code and we are cleaning it up as fast as
 we can but despite the efforts there is still a lot. If you start modifying
 old or a messed up testcase and your changes are more complicated than simple
-typo fixes you should do a cleanup first in a separate patch. It's easier to
-review the patch if you separate the formatting fixes from the changes that
-affects the test behavior.
+typo fixes you should do a cleanup first (in a separate patch). It's easier to
+review to review the changes if you separate the formatting fixes from the
+changes that affects the test behavior.
 
 The same goes for moving files. If you need a rename or move file do it in a
 separate patch.
@@ -193,7 +193,7 @@ Let's start with an example, following code is a simple test for a getenv().
 #include "test.h"
 
 char *TCID = "getenv01";
-int TST_TOTAL = 1;
+int TST_TOTAL = 2;
 
 #define TEST_ENV "LTP_TEST_ENV"
 #define TEST_NE_ENV "LTP_TEST_THIS_DOES_NOT_EXIST"
@@ -277,6 +277,81 @@ options so that it can be executed N times or for M seconds.
 NOTE: The 'test()' function must work correctly even if executed several times
       from test main loop.
 
+A word about the cleanup() callback
++++++++++++++++++++++++++++++++++++
+
+There are a few rules that needs to be followed in order to write correct
+cleanup() callback.
+
+1. Don't call callback() from within the callback().
+(This includes passing callback pointer to library 'tst_' functions.)
+
+2. Make sure to uninitialize resources in the inverser order they were
+   initialized. (Some of the steps may not depend on others and everything
+   will work if there were swapped but let's keep it in order.)
+
+3. Uninitialize only resources that were initialized.
+
+The third rule needs a bit more detailed discussion. Consider, for example,
+test setup below which is example of a setup that prepares temporary
+directory, two file descriptors and allocates a buffer.
+
+[source,c]
+-------------------------------------------------------------------------------
+static int fd0, fd1;
+static void *buf;
+#define BUFSIZE (1024 * 1024)
+
+static void setup(void)
+{
+	tst_require_root();
+	tst_tmpdir();
+
+	fd0 = SAFE_OPEN(cleanup, "test_file1", O_CREAT | O_RDWR, 0666);
+	SAFE_UNLINK(cleanup, "test_file1");
+	fd1 = SAFE_OPEN(cleanup, "test_file2", O_CREAT | O_RDWR, 0666);
+	SAFE_UNLINK(cleanup, "test_file2");
+
+	buf = SAFE_MALLOC(cleanup, BUFSIZE);
+}
+-------------------------------------------------------------------------------
+
+In this case the 'cleanup()' function may be entered in five different states:
+
+* The first 'SAFE_OPEN()' has failed, tempororary directory is created
+  no files are open and +fd0 == -1+, +fd1 == 0+ and +buf == NULL+.
+
+* The first 'SAFE_UNLINK()' has failed, +fd0+ holds file descriptor and
+  +fd1 == 0+.
+
+* The second SAFE_OPEN() has failed, +fd0+ holds file descriptor and
+  +fd1 == -1+.
+
+* The second 'SAFE_UNLINK()' or 'SAFE_MALLOC()' has failed and both 'fd0' and
+  'fd1' holds file descriptors, +buf+ is still +NULL+.
+
+* The 'cleanup()' was called at the end of the test, all +fd0+, +fd1+ and
+  +buf+ are initialized.
+
+The 'cleanup()' functions should be able to cope with all scenarios. In this
+case following code will do:
+
+[source,c]
+-------------------------------------------------------------------------------
+static void cleanup(void)
+{
+	if (buf)
+		free(buf);
+
+	if (fd1 > 0)
+		close(fd1);
+
+	if (fd0 > 0)
+		close(fd0);
+
+	tst_rmdir();
+}
+-------------------------------------------------------------------------------
 
 2.2.2 Basic test interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -354,7 +429,8 @@ void tst_rmdir(void);
 
 Removes the directory recursively and is usually called from test 'cleanup()'.
 
-It's important to close all file descriptors before the test calls
+It's important to close all file descriptors (that points to files in test
+temporary directory, even the unlinked ones) before the test calls
 'tst_rmdir()' otherwise the test may break on NFS mounted temp dir (look for
 "NFS silly rename").
 
@@ -367,8 +443,8 @@ test if operation has failed you just use corresponding safe macro.
 
 Use them whenever it's possible.
 
-NOTE: You cannot use them from child processes because they call test 'tst_'
-      API.
+NOTE: You cannot use safe macros from a child processes because they call test
+      'tst_' API.
 
 Instead of writing:
 
@@ -396,6 +472,12 @@ example do:
 
 See 'include/safe_macros.h', 'include/safe_stdio.h' and
 'include/safe_file_ops.h' for a complete list.
+
+NOTE: It's wise NOT to use safe macros in test cleanup(). This is because
+      all safe macros calls tst_brkm() which exits the test immediately which
+      may exit the cleanup() prematurely. (Actually this is hacked around in
+      the test library at the moment so that the cleanup() will finish, but
+      the hack will be removed in the future).
 
 2.2.5 Runtime kernel version detection
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -505,6 +587,23 @@ There are certain cases where the test needs a kernel part and userspace part,
 happily LTP can build a kernel module and then insert it to the kernel on test
 start for you. See 'testcases/kernel/device-drivers/block' for details.
 
+2.2.10 Usefull macros
+^^^^^^^^^^^^^^^^^^^^^
+
+[source,c]
+-------------------------------------------------------------------------------
+ARRAY_SIZE(arr)
+-------------------------------------------------------------------------------
+
+Returns the size of statically defined array, i.e.
+'(sizeof(arr) / sizeof(*arr))'
+
+[source,c]
+-------------------------------------------------------------------------------
+LTP_ALIGN(x, a)
+-------------------------------------------------------------------------------
+
+Aligns the x to be next multiple of a. The a must be power of 2.
 
 3. Test Contribution Checklist
 ------------------------------
