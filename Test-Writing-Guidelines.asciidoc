@@ -560,7 +560,7 @@ test may be relevant even if the kernel version does not suggests so. See
 2.2.6 Fork()-ing
 ^^^^^^^^^^^^^^^^
 
-Be wary that if the test forks and there are were messages printed by the tst_*
+Be wary that if the test forks and there were messages printed by the tst_*
 interfaces, the data may still be in kernel buffers and these are NOT flushed
 automatically.
 
@@ -611,16 +611,21 @@ for more.
 ^^^^^^^^^^^^^^^^^^^^^
 
 If you need to use signal handlers, keep the code short and simple. Don't
-forget that the signal handler code runs concurrently to the rest of your code.
+forget that the signal handler is called asynchronously and can interrupt the
+code execution at any place.
 
-TODO: [needs citation] - explain/reference how (on what archs) can signal
-      handler code run *concurrently* (=simultaneously) to normal code within
-      a single thread - reentrance is something different
+This means that problems arise when global state is changed both from the test
+code and signal handler, which will occasionally lead to:
 
-If you call a non-async-safe function from a signal handler (functions that
-have global state or locks, such as 'malloc()', 'free()', any operations on
-'FILE' and many more...), the test will run fine in most of the cases, but will
-deadlock occasionally.
+* Data corruption (data gets into inconsistent state), this may happen, for
+  example, for any operations on 'FILE' objects.
+
+* Deadlock, this happens, for example, if you call 'malloc(2)', 'free(2)',
+  etc. from both the test code and the signal handler at the same time because
+  'malloc' has global lock for it's internal data structures. (Be wary that
+  'malloc(2)' is used by the libc functions internally too.)
+
+* Any other unreproducible and unexpected behavior.
 
 Quite common mistake is to call 'exit(3)' from a signal handler. Note that this
 function is not signal-async-safe as it flushes buffers, etc. If you need to
@@ -778,6 +783,20 @@ Releases the device acquired by 'tst_acquire_device()'.
 -------------------------------------------------------------------------------
 #include "test.h"
 
+const char *tst_dev_fs_type(void);
+-------------------------------------------------------------------------------
+
+Returns name of filesystem that should be used for tests. Unless is your test
+designed to test specific filesystem you should use this function to select
+filesystem for the 'tst_mkfs()'.
+
+NOTE: The default filesytem is hardcoded to 'ext2' in the sources and can be
+      overridden by setting 'LTP_DEV_FS_TYPE' environment variable.
+
+[source,c]
+-------------------------------------------------------------------------------
+#include "test.h"
+
 void tst_mkfs(void (cleanup_fn)(void), const char *dev,
               const char *fs_type, const char *const fs_opts[]);
 -------------------------------------------------------------------------------
@@ -860,6 +879,22 @@ format "testdir%i", where i belongs to [0, limit - 2) interval (because each
 newly created dir has two links already - the '.' and the link from parent
 dir). If no limit is hit or if 'mkdir(2)' failed with 'ENOSPC' or 'EDQUOT',
 zero is returned and previously created directories are removed.
+
+2.2.17 Getting an unused PID number
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some tests require a 'PID', which is not used by the OS (does not belong to
+any process within it). For example, kill(2) should set errno to 'ESRCH' if
+it's passed such 'PID'.
+
+[source,c]
+-------------------------------------------------------------------------------
+#include "test.h"
+
+pid_t tst_get_unused_pid(void (*cleanup)(void));
+-------------------------------------------------------------------------------
+
+Return a 'PID' value not used by the OS or any process within it.
 
 2.3 Writing a testcase in shell
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
