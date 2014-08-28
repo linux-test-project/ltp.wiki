@@ -48,9 +48,8 @@ This is easily done using their web interface.
 
 You have to login to sf.net and be part of the LTP developer group there.
 
-Create subdirectory in 'LTP Source' directory with a name ltp-YYYYMMDD
-Upload both tarballs there
-Set the bz2 archive as a default download (click on the icon with i on the right)
+Create subdirectory in 'LTP Source' directory with a name ltp-YYYYMMDD, upload both tarballs there
+and set the bz2 archive as a default download (click on the icon with i on the right).
 
 5. Send release announcement
 ----------------------------
