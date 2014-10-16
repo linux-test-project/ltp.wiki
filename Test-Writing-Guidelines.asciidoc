@@ -181,7 +181,7 @@ IMPORTANT: The runtest files should have one entry per a test. Creating a
 ^^^^^^^^^^^^^^^
 
 If your test needs datafiles to work, these should be put into a subdirectory
-named "datafiles" and installed into the 'testcases/data/$TCID' directory.
+named 'datafiles' and installed into the 'testcases/data/$TCID' directory.
 
 You can obtain path to datafiles via $LTP_DATAROOT provided by test.sh
   '$LTP_DATAROOT/...'
@@ -194,6 +194,7 @@ when running testcases directly in git tree as well as from install
 location.
 
 The path is constructed according to these rules:
+
 1. if $LTPROOT is set, return '$LTPROOT/testcases/data/$TCID'
 2. else if tst_tmpdir() was called return '$STARTWD/datafiles'
    (where $STARTWD is initial working directory as recorded by tst_tmdir())
