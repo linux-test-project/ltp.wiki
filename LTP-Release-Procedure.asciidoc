@@ -12,7 +12,7 @@ NOTE: The string YYYYMMDD should be substituted to the current date.
 --------------------------------------------------------------------
 cd ltp
 echo YYYYMMDD > VERSION
-git commit -s 'LTP YYYYMMDD' VERSION
+git commit -s -m 'LTP YYYYMMDD' VERSION
 git tag -a YYYYMMDD -m 'LTP YYYYMMDD'
 --------------------------------------------------------------------
 
