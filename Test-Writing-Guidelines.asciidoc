@@ -1094,7 +1094,7 @@ The 'tst_timer_stop()' marks the stop time using the same 'clk_id' as last
 call to 'tst_timer_start()'.
 
 The 'tst_timer_elapsed*()' returns time difference between the timer start and
-last timer stop in serveral formats and units.
+last timer stop in several formats and units.
 
 IMPORTANT: The timer functions use 'clock_gettime()' internally which needs to
            be linked with '-lrt' on older glibc. Please do not forget to add
@@ -1199,6 +1199,35 @@ Following functions similar to the LTP C interface are available.
 There is one more function called 'tst_check_cmds()' that gets unspecified
 number of parameters and asserts that each parameter is a name of an
 executable in '$PATH' and exits the test with 'TCONF' on first missing.
+
+ROD and ROD_SILENT
+++++++++++++++++++
+
+These functions supply the 'SAFE_MACROS' used in C although they work and are
+named differently.
+
+[source,sh]
+-------------------------------------------------------------------------------
+ROD_SILENT command arg1 arg2 ...
+
+# is shorthand for:
+
+command arg1 arg2 ... > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+        tst_brkm TBROK "..."
+fi
+
+
+
+ROD command arg1 arg2 ...
+
+# is shorthand for:
+
+ROD arg1 arg2 ...
+if [ $? -ne 0 ]; then
+        tst_brkm TBROK "..."
+fi
+-------------------------------------------------------------------------------
 
 .tst_fs_has_free
 [source,sh]
