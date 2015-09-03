@@ -52,7 +52,7 @@ Don't forget to upload md5 and sha-1 sums for the tarballs as well.
 5. Send release announcement
 ----------------------------
 
-Have a look at https://sourceforge.net/p/ltp/mailman/message/32770032/ to get the idea how it should look.
+Have a look at http://sourceforge.net/p/ltp/mailman/message/34429656/ to get the idea how it should look.
 
 The announcement is send to:
 
