@@ -42,15 +42,12 @@ tar -cjf ltp-full-YYYYMMDD.tar.bz2 ltp-full-YYYYMMDD --exclude .git
 tar -cJf ltp-full-YYYYMMDD.tar.xz ltp-full-YYYYMMDD --exclude .git
 --------------------------------------------------------------------
 
-4. Upload the tarballs to sf.net site
--------------------------------------
+4. Upload the taballs to GitHub
+-------------------------------
 
-This is easily done using their web interface.
+Click on 'releases' then switch to 'tags' then click on 'Add release notes' there should be 'Attach binaries ...' link at the bottom of the page.
 
-You have to login to sf.net and be part of the LTP developer group there.
-
-Create subdirectory in 'LTP Source' directory with a name ltp-YYYYMMDD, upload both tarballs there
-and set the bz2 archive as a default download (click on the icon with i on the right).
+Don't forget to upload md5 and sha-1 sums for the tarballs as well.
 
 5. Send release announcement
 ----------------------------
