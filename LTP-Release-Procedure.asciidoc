@@ -56,7 +56,7 @@ Have a look at http://sourceforge.net/p/ltp/mailman/message/34429656/ to get the
 
 The announcement is send to:
 
-* ltp-list at lists.sourceforge.net
+* ltp at lists.linux.it
 * linux-kernel at vger.kernel.org
 * libc-alpha at sourceware.org
 
