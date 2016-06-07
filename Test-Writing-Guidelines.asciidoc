@@ -61,6 +61,15 @@ When writing testcases in shell write in *portable shell* only, it's a good
 idea to try to run the test using alternative shell (alternative to bash, for
 example dash) too.
 
+You can either try to run the testcases on Debian which has '/bin/sh' pointing
+to 'dash' by default or install 'dash' on your favorite distribution and use
+it to run the tests. If your distribution lacks 'dash' package you can always
+compile it from http://gondor.apana.org.au/~herbert/dash/files/[source].
+
+Debian also has nice devscript
+https://anonscm.debian.org/cgit/collab-maint/devscripts.git/tree/scripts/checkbashisms.pl[checkbashism.pl]
+that can be used to check for non-portable shell code.
+
 Here are some common sense style rules for shell
 
 * Keep lines under 80 chars
@@ -1202,6 +1211,17 @@ that can sleep for defined amount of seconds, milliseconds or microseconds.
 -------------------------------------------------------------------------------
 # sleep for 100 milliseconds
 tst_sleep 100ms
+-------------------------------------------------------------------------------
+
+tst_random
+++++++++++
+
+There is no $RANDOM in portable shell, use tst_random instead.
+
+[source,sh]
+-------------------------------------------------------------------------------
+# get random integer between 0 and 1000 (including 0 and 1000)
+tst_random 0 1000
 -------------------------------------------------------------------------------
 
 ROD and ROD_SILENT
