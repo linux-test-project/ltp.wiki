@@ -103,8 +103,7 @@ versions.
 2.4 Are you doing standards testing?
 ------------------------------------
 No, we are leaving that to the Linux Standards Base (LSB).
- See the Linux Standards Base [http://www.linuxbase.org/||web site]
-for more information.
+ See the `Linux Standards Base website`_ for more information.
 
 3 Structure
 -----------
@@ -508,3 +507,5 @@ Test Suite A collection of tests programs, assertions,
 Test Tag An identifier that corresponds to a command
   line which runs a test.  The tag is a single word that
   matches a test program with a set of command line arguments.
+
+.. _`Linux Standards Base website`: http://www.linuxbase.org/
