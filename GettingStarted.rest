@@ -403,7 +403,11 @@ For example, to run all the tests listed in the /opt/ltp/runtest/fs file, you ca
 
     /opt/ltp/runltp -f fs
 
-You can also create custom files using the same format in the runtest directory to assemble a suite of test cases you want to execute. 
+You can also create custom files using the same format in the runtest directory to assemble a suite of test cases you want to execute.
+
+Call:
+    /opt/ltp/runltp -help 
+for more information on the options available with runltp 
 
 Be careful with these tests! Don't run them on production systems (especially when running the entire suite), because many of them (Specifically: Growfiles, doio, and iogen) stress the I/O capabilities of systems. While they should not cause problems on properly functioning systems, they are intended to find (or cause) problems. 
 
