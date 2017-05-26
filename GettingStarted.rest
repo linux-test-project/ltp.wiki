@@ -395,11 +395,13 @@ test output would be mixed, making it almost worthless.
 For more information on ltp-pan see the man page doc/man1/ltp-pan.1.
 
 5.2 The runltp Comand
---------------
+---------------------
 
-Once ltp is properly installed the easiest way to run tests is to use the runltp command. The runltp command is a wrapper script that calls ltp-pan under the hood. Assuming ltp was installed to /opt/ltp, you can run all non-destructive tests by calling /opt/ltp/runltp with no arguments. /opt/ltp/runtest has a set of test groupings that can also be run by calling /opt/ltp/runtest -f <grouping file name>. For example, to run all the tests listed in the /opt/ltp/runtest/fs file, you can simply call: 
+Once ltp is properly installed the easiest way to run tests is to use the runltp command. The runltp command is a wrapper script that calls ltp-pan under the hood. Assuming ltp was installed to /opt/ltp, you can run all non-destructive tests by calling /opt/ltp/runltp with no arguments. /opt/ltp/runtest has a set of test groupings that can also be run by calling /opt/ltp/runtest -f <grouping file name>. 
 
-/opt/ltp/runltp -f fs
+For example, to run all the tests listed in the /opt/ltp/runtest/fs file, you can simply call: 
+
+    /opt/ltp/runltp -f fs
 
 You can also create custom files using the same format in the runtest directory to assemble a suite of test cases you want to execute. 
 
