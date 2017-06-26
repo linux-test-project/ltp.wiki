@@ -42,8 +42,8 @@ tar -cjf ltp-full-YYYYMMDD.tar.bz2 ltp-full-YYYYMMDD --exclude .git
 tar -cJf ltp-full-YYYYMMDD.tar.xz ltp-full-YYYYMMDD --exclude .git
 --------------------------------------------------------------------
 
-4. Upload the taballs to GitHub
--------------------------------
+4. Upload the tarballs to GitHub
+--------------------------------
 
 Click on 'releases' then switch to 'tags' then click on 'Add release notes' there should be 'Attach binaries ...' link at the bottom of the page.
 
