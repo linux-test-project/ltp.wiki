@@ -1,5 +1,5 @@
 ========================
-LTP - Linux Test Project
+LTP – Linux Test Project
 ========================
 
 The Linux Test Project is a joint project started by SGI, developed
