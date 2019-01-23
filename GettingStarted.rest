@@ -90,7 +90,7 @@ indication of whether their changes may have broken some
 other functionality.
 
 There is no such thing as a perfect test base.  It is only
-useful it if keeps up with new and changing functionality,
+useful if it keeps up with new and changing functionality,
 and if it actually gets used.
 
 2.3 Are you doing benchmarking?
