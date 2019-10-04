@@ -17,7 +17,7 @@ For running LTP network tests see `testcases/network/README.md`.
                           slow machines to avoid unexpected timeout).
                           Variable is also used in shell tests.
 | 'PATH'                | It's required to addjust path:
-                          `PATH="$PATH:$LTPROOT/bin:$LTPROOT/testcases/bin"`
+                          `PATH="$PATH:$LTPROOT/testcases/bin"`
 | 'TMPDIR'              | Base directory for template directory, which is required by C tests
                           `tst_test->needs_tmpdir=1` (or others) or shell 'TST_NEEDS_TMPDIR=1').
 |==============================================================================
