@@ -9,7 +9,7 @@ validate the reliability, robustness, and stability of Linux. The LTP
 testsuite contains a collection of tools for testing the Linux kernel
 and related features.
 
--  [[Contact information | ContactInfo]]
+-  [[Contact information | Contact-Info]]
 
 Documentation
 -------------
