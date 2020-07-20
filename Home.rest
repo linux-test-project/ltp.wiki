@@ -10,8 +10,3 @@ testsuite contains a collection of tools for testing the Linux kernel
 and related features.
 
 -  [[Contact information | Contact-Info]]
-
-Documentation
--------------
-
--  [[Developer documentation | Developers]]
