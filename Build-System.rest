@@ -157,10 +157,10 @@ Guidelines and Recommendations
 Of course, the GNU Make manual is key to understanding the Make system, but
 here are the following sections and chapters I suggest reviewing:
 
-link:http://www.gnu.org/software/make/manual/make.html#Implicit-Rules[Implicit Rules]
-link:http://www.gnu.org/software/make/manual/make.html#Using-Variables[Variables and Expansion]
-link:http://www.gnu.org/software/make/manual/make.html#Origin-Function[Origin Use]
-link:http://www.gnu.org/software/make/manual/make.html#Directory-Search[VPath Use]
+* [[Implicit Rules|http://www.gnu.org/software/make/manual/make.html#Implicit-Rules]]
+* [[Variables and Expansion|http://www.gnu.org/software/make/manual/make.html#Using-Variables]]
+* [[Origin Function Usage|http://www.gnu.org/software/make/manual/make.html#Origin-Function]]
+* [[VPath Usage|http://www.gnu.org/software/make/manual/make.html#Directory-Search]]
 
 Before Committing
 -----------------
