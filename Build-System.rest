@@ -165,7 +165,7 @@ here are the following sections and chapters I suggest reviewing:
 Before Committing
 -----------------
 
-One should rebuild from scratch before committing. Please see INSTALL for more
+One should rebuild from scratch before committing. Please see [[INSTALL|https://github.com/linux-test-project/ltp/blob/master/INSTALL]] for more
 details.
 
 Other Errata
