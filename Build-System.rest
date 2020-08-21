@@ -63,7 +63,7 @@ Here's an example of how one would accomplish that:
     # Copyright disclaimer goes here -- please use GPLv2.
     #
 
-    top_srcdir		?= ..
+    top_srcdir		?= ../..
 
     include $(top_srcdir)/include/mk/env_pre.mk
     include $(top_srcdir)/include/mk/generic_leaf_target.mk
