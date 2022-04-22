@@ -61,26 +61,3 @@ API source code is in 'tst_test.sh', 'tst_security.sh' and 'tst_net.sh'
 
 Changes in the shell API should not introduce uncommon dependencies
 (use basic commands installed everywhere by default).
-
-3.1 Shell libraries
-~~~~~~~~~~~~~~~~~~~
-
-Besides shell API libraries in 'testcases/lib' it's worth to put common code
-for particular tests into shell library. The filename should end '_lib.sh',
-they should load 'tst_test.sh' or 'tst_net.sh' at the end of the file.
-
-Shell libraries should have conditional expansion for 'TST_SETUP' or 'TST_CLEANUP',
-to avoid surprises when test specific setup/cleanup function is redefined by
-shell library. Although there is not an optimal general solution because
-usually test which have specific setup/cleanup also needs to call library
-setup/cleanup, but it's better not to require 'TST_SETUP' or 'TST_CLEANUP' to
-be on specific place.
-
-[source,sh]
--------------------------------------------------------------------------------
-# ipsec_lib.sh
-# SPDX-License-Identifier: GPL-2.0-or-later
-TST_SETUP=${TST_SETUP:-ipsec_lib_setup}
-...
-. tst_test.sh
--------------------------------------------------------------------------------
